@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+{% set step = 1 %}{% include "template_dedup/_steps.html" %}
+<form class="card form-card" action="/tools/template-dedup" method="post" enctype="multipart/form-data">
+  {% if agents %}
+  <label>ETP 环境
+    <select name="environment">
+      {% for value, option in hosts.items() %}<option value="{{ value }}">{{ option[0] }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>执行设备
+    <select name="agent_id" required>
+      {% for agent in agents %}<option value="{{ agent.agent_id }}">{{ agent.device_name }} · {{ 'macOS' if agent.platform.value == 'macos' else 'Windows' }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>待查重 Word 模板
+    <input type="file" name="files" accept=".docx" multiple required>
+  </label>
+  <p class="hint">支持一次上传多个 .docx；单个文件失败不会中断其他文件。</p>
+  <div class="actions"><button class="button primary" type="submit">上传并解析</button></div>
+  {% else %}
+  <div class="notice warning">当前没有在线且支持 ETP 模板读取的执行设备。请先启动并更新 Mac 或 Windows Agent。</div>
+  <div class="actions"><a class="button primary" href="/nodes">前往执行节点</a></div>
+  {% endif %}
+</form>
+{% endblock %}

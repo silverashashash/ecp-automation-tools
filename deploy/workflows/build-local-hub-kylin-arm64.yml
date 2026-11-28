@@ -1,0 +1,92 @@
+name: Build Local Hub (Kylin V10 SP1 ARM64)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "local-hub-v*"
+    paths:
+      - "apps/local_hub/**"
+      - "src/ecp_tools/**"
+      - "deploy/local-hub-kylin-arm64.spec"
+      - "deploy/requirements-local-hub-base.txt"
+      - ".github/workflows/build-local-hub-kylin-arm64.yml"
+
+jobs:
+  build-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build React frontend into app_bundle/web_dist
+        run: |
+          cd frontend && npm ci && npm run build && cd ..
+          rm -rf app_bundle/web_dist && mkdir -p app_bundle/web_dist
+          cp -R frontend/dist/. app_bundle/web_dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app_bundle_dist
+          path: app_bundle
+          retention-days: 1
+
+  build-kylin-arm64:
+    needs: build-frontend
+    runs-on: ubuntu-22.04-arm
+    # Kylin V10 SP1 uses GLIBC 2.31. Build inside Debian 11/Bullseye (GLIBC 2.31).
+    container:
+      image: python:3.11-bullseye
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: app_bundle_dist
+          path: app_bundle
+
+      - name: Install system build tools
+        run: |
+          apt-get -o Acquire::Check-Valid-Until=false update
+          apt-get install -y --no-install-recommends file binutils
+
+      - name: Install fixed base Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r deploy/requirements-local-hub-base.txt
+
+      - name: Build Kylin ARM64 onedir fixed base
+        run: pyinstaller --noconfirm --clean deploy/local-hub-kylin-arm64.spec
+
+      - name: Verify ARM64 and GLIBC <= 2.31 compatibility
+        run: |
+          test -x "dist/ECPLocalHub_Kylin_ARM64/ECPLocalHub"
+          file "dist/ECPLocalHub_Kylin_ARM64/ECPLocalHub"
+          file "dist/ECPLocalHub_Kylin_ARM64/ECPLocalHub" | grep -Eqi "ARM aarch64|ARM64"
+          ldd --version | head -1
+          ! find "dist/ECPLocalHub_Kylin_ARM64" -type f -exec objdump -T {} \; 2>/dev/null | grep -Eq 'GLIBC_2\.(3[2-9]|[4-9][0-9])'
+
+      - name: Attach external app_bundle and launcher script
+        shell: bash
+        run: |
+          cp -R app_bundle dist/ECPLocalHub_Kylin_ARM64/app_bundle
+          cat <<'EOF' > dist/ECPLocalHub_Kylin_ARM64/启动本地工作台.sh
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd "$(dirname "$0")"
+          echo "正在启动 ECP/ETP 本地一体工作台 ..."
+          exec ./ECPLocalHub --open "$@"
+          EOF
+          chmod +x dist/ECPLocalHub_Kylin_ARM64/启动本地工作台.sh
+
+      - name: Create tar.gz preserving execute permissions
+        shell: bash
+        run: |
+          tar -C dist -czf ECPLocalHub_Kylin_ARM64.tar.gz ECPLocalHub_Kylin_ARM64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ECPLocalHub_Kylin_ARM64
+          path: ECPLocalHub_Kylin_ARM64.tar.gz
+          if-no-files-found: error
+          retention-days: 14

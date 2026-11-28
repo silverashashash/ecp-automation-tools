@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<ol class="steps"><li class="active">1 生成导入表</li><li>2 填写并上传</li><li>3 预检并确认</li><li>4 执行与核对</li></ol>
+{% if agents %}
+<section class="card form-card"><h2>第一步：按项目生成导入表</h2>
+  <p class="hint">导入表会自动带出项目中的分标和分包。下载后填写模板名称、可选版本、价格参数及权重。</p>
+  <form action="/tools/template-relation/generate" method="post"><div class="form-grid"><div>
+    <label>ETP 环境<select name="environment">{% for value,label in environments.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+    <label>采购类型<select name="procurement_type">{% for value,label in procurement_types.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+  </div><div>
+    <label>项目编号<input name="project_code" maxlength="80" required></label>
+    <label>执行设备<select name="agent_id">{% for agent in agents %}<option value="{{ agent.agent_id }}">{{ agent.device_name }} · {{ 'macOS' if agent.platform.value == 'macos' else 'Windows' }}</option>{% endfor %}</select></label>
+  </div></div><div class="actions"><button class="button primary">生成导入表</button></div></form>
+</section>
+<section class="card form-card"><h2>第二步：上传填写完成的导入表</h2>
+  <form action="/tools/template-relation/prepare" method="post" enctype="multipart/form-data"><div class="form-grid"><div>
+    <label>ETP 环境<select name="environment">{% for value,label in environments.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+    <label>采购类型<select name="procurement_type">{% for value,label in procurement_types.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+    <label>项目编号<input name="project_code" maxlength="80" required></label>
+  </div><div>
+    <label>执行设备<select name="agent_id">{% for agent in agents %}<option value="{{ agent.agent_id }}">{{ agent.device_name }}</option>{% endfor %}</select></label>
+    <label>填写完成的 Excel<input type="file" name="workbook_file" accept=".xlsx,.xlsm" required></label>
+  </div></div><p class="hint">这一步只读取并预检，不写入 ETP。模板可填写「名称」或「名称|版本」；不写版本时自动取最高版本。</p>
+  <div class="actions"><button class="button primary">上传并预检</button></div></form>
+</section>
+<section class="card form-card"><h2>辅助：核对当前关联</h2>
+  <p class="hint">只读取 ETP 当前结果并导出 Excel，不做写操作。</p>
+  <form action="/tools/template-relation/verify" method="post"><div class="form-grid"><div>
+    <label>ETP 环境<select name="environment">{% for value,label in environments.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+    <label>采购类型<select name="procurement_type">{% for value,label in procurement_types.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+  </div><div><label>项目编号<input name="project_code" maxlength="80" required></label>
+    <label>执行设备<select name="agent_id">{% for agent in agents %}<option value="{{ agent.agent_id }}">{{ agent.device_name }}</option>{% endfor %}</select></label>
+  </div></div><div class="actions"><button class="button secondary">导出当前关联</button></div></form>
+</section>
+{% else %}<section class="card"><div class="notice warning">没有在线且支持模板关联的 Agent，请先更新并启动 Mac Agent。</div><div class="actions"><a class="button primary" href="/nodes">前往执行节点</a></div></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,2 @@
+"""Website and platform adapters."""
+

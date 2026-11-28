@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="metrics">
+  <article class="card metric"><span>运行中任务</span><strong>{{ running }}</strong></article>
+  <article class="card metric"><span>今日已完成</span><strong>{{ completed_today }}</strong></article>
+  <article class="card metric"><span>ETP 执行节点</span><strong>{{ 'Mac' if etp_route == 'mac' else etp_route }}</strong></article>
+</section>
+
+<div class="section-heading"><h2>常用工具</h2><span>按实际操作流程逐步迁移</span></div>
+<section class="tool-list">
+  <article class="tool-row"><div><strong>ETP 模板查重</strong><p>Word 与网站已启用模板比较</p></div><a class="button primary" href="/tools/template-dedup">打开</a></article>
+  <article class="tool-row"><div><strong>项目查询</strong><p>通过 Windows Agent 查询 ECP 或 ETP 项目</p></div><a class="button primary" href="/tools/ecp-projects">打开</a></article>
+  <article class="tool-row"><div><strong>分标分包</strong><p>按项目生成物料表；当前阶段只读，不写入 ETP</p></div><a class="button primary" href="/tools/subbid">打开</a></article>
+  <article class="tool-row"><div><strong>模板关联</strong><p>生成导入表，预检后关联评审模板、价格参数和权重</p></div><a class="button primary" href="/tools/template-relation">打开</a></article>
+  <article class="tool-row"><div><strong>新建详评模板</strong><p>Word 转 Excel，人工核对后在 ETP 创建模板</p></div><a class="button primary" href="/tools/template-create">打开</a></article>
+</section>
+
+{% if recent %}
+<div class="section-heading"><h2>最近任务</h2><a href="/tasks">查看全部</a></div>
+<div class="table-wrap"><table><thead><tr><th>任务</th><th>工具</th><th>状态</th><th>时间</th></tr></thead><tbody>
+{% for task in recent %}<tr><td>{% if task.tool_code in ('project.lookup', 'ecp.project.lookup') %}<a href="/tools/ecp-projects/{{ task.task_id }}">{{ task.task_id }}</a>{% elif task.tool_code == 'etp.template_dedup' %}<a href="/tools/template-dedup/{{ task.task_id }}">{{ task.task_id }}</a>{% elif task.tool_code in ('etp.template_create', 'etp.template_convert') %}<a href="/tools/template-create/{{ task.task_id }}">{{ task.task_id }}</a>{% elif task.tool_code == 'etp.subbid.generate_report' %}<a href="/tools/subbid/{{ task.task_id }}">{{ task.task_id }}</a>{% elif task.tool_code in ('etp.template_relation', 'etp.template_relation.generate_report', 'etp.template_relation.verify_report') %}<a href="/tools/template-relation/{{ task.task_id }}">{{ task.task_id }}</a>{% else %}{{ task.task_id }}{% endif %}</td><td>{{ '项目查询' if task.tool_code in ('project.lookup', 'ecp.project.lookup') else ('分标分包' if task.tool_code == 'etp.subbid.generate_report' else ('模板关联' if task.tool_code in ('etp.template_relation', 'etp.template_relation.generate_report', 'etp.template_relation.verify_report') else ('新建详评模板' if task.tool_code == 'etp.template_create' else ('Word 转要素表' if task.tool_code == 'etp.template_convert' else task.tool_code)))) }}</td><td>{{ status_labels[task.status.value] }}</td><td>{{ task.updated_at[:19] }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,92 @@
+{
+  "bundle_version": "0.6.1-ecp-windows-baseline",
+  "updated_at": "2026-11-28",
+  "architecture": "local-hub-with-hot-bundle",
+  "description": "ECP/ETP 本地工作台业务包。ECP 分包、模板和通知书工具按 Windows 源码基准适配，报表规则待 Windows 实测。",
+  "tools": [
+    {
+      "id": "subbid",
+      "code": "12",
+      "name": "分标分包",
+      "stage": 1,
+      "category": "online",
+      "sites": ["ETP 外网", "ETP 内网", "ECP 内外网"],
+      "mode": "native",
+      "route": "/tools/subbid",
+      "status": "ready",
+      "summary": "原生直连本机浏览器：需求一览表生成与校验、分标分配、自动分包与配置包（ETP/ECP 通用）。"
+    },
+    {
+      "id": "template-dedup",
+      "code": "13",
+      "name": "ETP 模板查重",
+      "stage": 2,
+      "category": "online",
+      "sites": ["ETP 外网", "ETP 内网"],
+      "mode": "native",
+      "route": "/tools/template-dedup",
+      "status": "ready",
+      "summary": "对比 Word 招标文件与网站已启用评审模板，输出人工审核差异报告并支持接力新建。"
+    },
+    {
+      "id": "template-create",
+      "code": "10",
+      "name": "新建详评模板",
+      "stage": 2,
+      "category": "online",
+      "sites": ["ETP 外网", "ETP 内网", "ECP 内外网"],
+      "mode": "native",
+      "route": "/tools/template-create",
+      "status": "ready",
+      "summary": "Word 转要素 Excel，人工核对分值后写入 ETP 或 ECP；支持部分写入安全护栏与 ECP 自定义 orgId。"
+    },
+    {
+      "id": "template-relation",
+      "code": "08/09",
+      "name": "模板关联",
+      "stage": 2,
+      "category": "online",
+      "sites": ["ETP 外网", "ETP 内网", "ECP 内外网"],
+      "mode": "native",
+      "route": "/tools/template-relation",
+      "status": "ready",
+      "summary": "生成导入表、预检、正式关联评审模板/价格参数/权重与只读核对当前关联（严禁清空关联）。"
+    },
+    {
+      "id": "score-validator",
+      "code": "03",
+      "name": "打分模板校验",
+      "stage": 3,
+      "category": "offline",
+      "sites": ["纯本地离线"],
+      "mode": "native",
+      "route": "/tools/score-validator",
+      "status": "ready",
+      "summary": "零浏览器依赖，支持客观分对照表生成、专家打分批量核验与自定义总分分差阈值。"
+    },
+    {
+      "id": "report-rules",
+      "code": "07",
+      "name": "报表规则设置",
+      "stage": 3,
+      "category": "online",
+      "sites": ["ETP 外网", "ETP 内网", "ECP 内外网"],
+      "mode": "native",
+      "route": "/tools/report-rules",
+      "status": "ready",
+      "summary": "按分标设置商务、技术平均分与排序规则。ECP 规则读写待 Windows 验证。"
+    },
+    {
+      "id": "notice-upload",
+      "code": "11",
+      "name": "上传通知书附件",
+      "stage": 4,
+      "category": "online",
+      "sites": ["ETP 外网", "ETP 内网", "ECP 内外网"],
+      "mode": "native",
+      "route": "/tools/notice-upload",
+      "status": "ready",
+      "summary": "导出通知书映射表，为已生成的通知书上传附件并回查。"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+{% set step = 2 %}{% include "template_dedup/_steps.html" %}
+<section class="card form-card">
+  <h2>本地模板解析完成</h2>
+  {% include "template_dedup/_execution.html" %}
+  <div class="table-wrap"><table><thead><tr><th>本地文件</th><th>搜索名称</th><th>类型</th><th>评分项</th></tr></thead><tbody>
+  {% for file in result.files %}<tr><td>{{ file.filename }}</td><td>{{ file.search_name }}</td><td>{{ file.template_type }}</td><td>{{ file.item_count }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if result.errors %}<div class="notice warning">{% for error in result.errors %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
+</section>
+<form class="card form-card" action="/tools/template-dedup/{{ task.task_id }}/search" method="post">
+  <div class="form-grid">
+    <label>搜索方式<select name="search_mode"><option value="name">模板名称</option><option value="code">模板编码</option></select></label>
+    <label>搜索内容<input name="query" placeholder="留空时使用每个文件自动提取的名称"></label>
+  </div>
+  <label class="checkbox"><input type="checkbox" name="force_refresh" value="true">强制重新读取网站模板库</label>
+  <p class="hint">只返回启用状态模板，每个本地文件最多显示 20 个候选。</p>
+  <div class="actions"><a class="button secondary" href="/tools/template-dedup">重新上传</a><button class="button primary" type="submit">搜索已启用模板</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<ol class="steps"><li>1 生成导入表</li><li>2 填写并上传</li><li class="active">3 预检并确认</li><li>4 执行与核对</li></ol>
+{% set result=task.result %}
+<section class="card status-card"><span class="eyebrow">{{ task.task_id }}</span>
+{% if result.stage == 'prepared' %}<h2>预检通过，尚未写入 ETP</h2><div class="notice success">请核对下面的汇总，确认后才会执行关联。</div>
+{% else %}<h2>预检未通过</h2><div class="notice warning">没有写入 ETP。请修正导入表后重新上传。</div>{% endif %}
+<dl><dt>项目</dt><dd>{{ result.project_name }}</dd><dt>分包数</dt><dd>{{ result.package_count }}</dd><dt>模板关联</dt><dd>{{ result.association_count }}</dd><dt>价格参数</dt><dd>{{ result.parameter_count }}</dd><dt>权重设置</dt><dd>{{ result.weight_count }}</dd></dl>
+{% for error in result.errors %}<p class="error">{{ error }}</p>{% endfor %}{% for warning in result.warnings %}<div class="notice warning">{{ warning }}</div>{% endfor %}
+</section>
+{% if result.preview %}<section class="card form-card"><h2>匹配预览（最多 100 条）</h2><div class="table-wrap"><table><thead><tr><th>Excel 行</th><th>类型</th><th>模板</th><th>版本</th><th>分包数</th></tr></thead><tbody>{% for item in result.preview %}<tr><td>{{ item.row_number }}</td><td>{{ item.type }}</td><td>{{ item.template }}</td><td>{{ item.version or '—' }}</td><td>{{ item.package_count }}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+<section class="card"><div class="actions"><a class="button secondary" href="/tools/template-relation">返回修改</a>{% if result.stage == 'prepared' %}<form action="/tools/template-relation/{{ task.task_id }}/confirm" method="post"><button class="button primary">确认并执行关联</button></form>{% endif %}</div></section>
+{% endblock %}

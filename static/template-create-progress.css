@@ -1,0 +1,42 @@
+.progress-log-card {
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.progress-log-card h2 {
+  margin: 0 0 14px;
+  font-size: 18px;
+}
+
+.progress-log {
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8faf9;
+}
+
+.progress-log li {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.45;
+}
+
+.progress-log li:last-child {
+  border-bottom: 0;
+}
+
+.progress-log time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-log span {
+  overflow-wrap: anywhere;
+}

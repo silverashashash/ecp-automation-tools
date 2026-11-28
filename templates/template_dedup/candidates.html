@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+{% set step = 3 %}{% include "template_dedup/_steps.html" %}
+<section class="card">{% include "template_dedup/_execution.html" %}</section>
+<form method="post">
+  <div class="table-wrap"><table class="candidate-table"><thead><tr><th>选择</th><th>本地文件</th><th>模板名称</th><th>版本</th><th>类型</th><th>分类</th><th>模板编码</th><th>相似度</th><th>匹配原因</th></tr></thead><tbody>
+  {% for row in result.rows %}
+  <tr><td><input type="checkbox" name="selections" value="{{ row.selection_key }}"></td><td>{{ row.local_filename }}</td><td>{{ row.name }}</td><td>{{ row.version }}</td><td>{{ row.template_type }}</td><td>{{ row.category }}</td><td>{{ row.template_id }}</td><td>{{ '%.2f'|format(row.similarity) }}%</td><td>{{ row.reason }}</td></tr>
+  {% else %}<tr><td colspan="9">没有找到候选模板。可以返回修改搜索名称或使用模板编码搜索。</td></tr>{% endfor %}
+  </tbody></table></div>
+  <div class="actions"><a class="button secondary" href="/tools/template-dedup/{{ task.task_id }}">修改搜索</a><button class="button secondary" type="submit" formaction="/tools/template-dedup/{{ task.task_id }}/export-elements">仅导出评审要素</button><button class="button primary" type="submit" formaction="/tools/template-dedup/{{ task.task_id }}/compare">对比所选模板</button></div>
+</form>
+{% endblock %}

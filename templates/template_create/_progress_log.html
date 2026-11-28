@@ -1,0 +1,8 @@
+<section class="card progress-log-card">
+  <h2>执行日志</h2>
+  <ol class="progress-log">
+    {% for entry in progress_log|reverse %}
+      <li><time>{{ entry.at[11:19] if entry.at else '--:--:--' }}</time><span>{{ entry.message }}</span></li>
+    {% endfor %}
+  </ol>
+</section>

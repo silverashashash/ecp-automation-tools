@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<ol class="steps"><li>1 准备 Excel</li><li class="active">2 上传并预检</li><li>3 确认创建</li><li>4 回读结果</li></ol>
+{% set metadata = task.result.metadata %}
+{% set summary = task.result.summary %}
+<section class="card status-card">
+  <span class="eyebrow">{{ task.task_id }}</span>
+  <h2>预检通过，尚未写入 ETP</h2>
+  <div class="node-grid">
+    <article class="card node-card"><h2>模板信息</h2><dl>
+      <dt>模板名称</dt><dd>{{ metadata.name }}</dd>
+      <dt>版本</dt><dd>{{ metadata.version }}</dd>
+      <dt>分数范围</dt><dd>{{ metadata.lowest_score }} ～ {{ metadata.highest_score }}</dd>
+      <dt>执行设备</dt><dd>{{ task.execution_node }}</dd>
+    </dl></article>
+    <article class="card node-card"><h2>要素摘要</h2><dl>
+      <dt>全部节点</dt><dd>{{ summary.node_count }}</dd>
+      <dt>评分细则</dt><dd>{{ summary.score_factor_count }}</dd>
+      <dt>扣分项</dt><dd>{{ summary.minus_count }}</dd>
+      <dt>层级分布</dt><dd>{% for level, count in summary.levels.items() %}L{{ level }}={{ count }}{% if not loop.last %}，{% endif %}{% endfor %}</dd>
+    </dl></article>
+  </div>
+</section>
+
+<section class="card form-card">
+  <h2>要素预览（前 30 条）</h2>
+  <div class="table-wrap"><table><thead><tr><th>Excel 行</th><th>层级</th><th>要素名称</th><th>类型</th></tr></thead><tbody>
+    {% for node in summary.preview %}<tr><td>{{ node.row_number }}</td><td>{{ node.level }}</td><td style="padding-left: {{ 10 + (node.level - 1) * 22 }}px;white-space:normal">{{ node.name }}</td><td>{{ '评分细则' if node.score_factor else '标题' }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <div class="notice warning"><strong>确认后将写入 ETP。</strong>创建任务不会自动重试、删除或回滚；中途失败时请根据模板 ID 进入 ETP 人工检查。</div>
+  <div class="actions"><a class="button secondary" href="/tools/template-create">返回修改</a><form action="/tools/template-create/{{ task.task_id }}/confirm" method="post"><button class="button primary" type="submit">确认并创建模板</button></form></div>
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+name: Build Windows Agent
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "windows-agent-v*"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Windows Agent build dependencies
+        run: uv sync --group build-windows
+      - name: Build folder version
+        run: uv run pyinstaller --noconfirm deploy/windows-agent.spec
+      - name: Create ZIP
+        shell: pwsh
+        run: Compress-Archive -Path dist/ECPWindowsAgent -DestinationPath ECPWindowsAgent.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ECPWindowsAgent
+          path: ECPWindowsAgent.zip
+          if-no-files-found: error

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card form-card">
+  <h2>查询可访问项目</h2>
+  <p>只读取项目名称、编号和采购类型，不切换项目，不执行任何写操作。</p>
+  {% if agents %}
+  <form action="/tools/ecp-projects" method="post">
+    <div class="form-grid">
+      <label>网站
+        <select id="project-site" name="site" required>
+          <option value="ecp">ECP</option>
+          <option value="etp">ETP</option>
+        </select>
+      </label>
+      <label>环境
+        <select id="project-environment" name="environment" required>
+          <option value="external">外网</option>
+          <option id="project-internal-option" value="internal">内网</option>
+        </select>
+      </label>
+    </div>
+    <label>项目编号<input type="text" name="project_code" maxlength="80" required placeholder="输入完整或可查询的项目编号"></label>
+    <label>执行设备<select id="project-agent" name="agent_id" required>{% for item in agents %}{% set agent = item.record %}<option value="{{ agent.agent_id }}" data-sites="{{ item.sites|join(' ') }}">{{ agent.device_name }} · {{ 'macOS' if agent.platform.value == 'macos' else 'Windows' }}</option>{% endfor %}</select></label>
+    <p id="project-agent-empty" class="hint" hidden>当前没有在线且支持该网站的执行设备。</p>
+    <div class="actions"><button class="button primary" type="submit">开始只读查询</button></div>
+  </form>
+  <script>
+    (function () {
+      const site = document.getElementById('project-site');
+      const environment = document.getElementById('project-environment');
+      const internal = document.getElementById('project-internal-option');
+      const agent = document.getElementById('project-agent');
+      const empty = document.getElementById('project-agent-empty');
+      function syncEnvironment() {
+        const ecp = site.value === 'ecp';
+        internal.disabled = ecp;
+        if (ecp) environment.value = 'external';
+        let selected = false;
+        Array.from(agent.options).forEach(function (option) {
+          const supported = option.dataset.sites.split(' ').includes(site.value);
+          option.hidden = !supported;
+          option.disabled = !supported;
+          if (supported && !selected) {
+            option.selected = true;
+            selected = true;
+          }
+        });
+        agent.disabled = !selected;
+        empty.hidden = selected;
+      }
+      site.addEventListener('change', syncEnvironment);
+      syncEnvironment();
+    }());
+  </script>
+  {% else %}
+  <div class="notice warning">尚无在线的查询执行设备。请先到“执行节点”启动并配对 Mac 或 Windows Agent。</div>
+  <a class="button primary" href="/nodes">前往执行节点</a>
+  {% endif %}
+</section>
+{% endblock %}

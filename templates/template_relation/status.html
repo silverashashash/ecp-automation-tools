@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<ol class="steps"><li>1 生成导入表</li><li>2 填写并上传</li><li class="active">3 预检并确认</li><li>4 执行与核对</li></ol>
+{% if task.status.value in ['queued','claimed','running'] %}<script>window.setTimeout(function(){window.location.reload();},2000);</script>{% endif %}
+<section class="card status-card"><span class="eyebrow">{{ task.task_id }}</span><h2>{{ status_label }}</h2><div class="progress"><span style="width:{{ task.progress }}%"></span></div>
+{% if task.status.value in ['queued','claimed','running'] %}<p><strong>{{ progress_message or '任务正在处理' }}</strong></p><p class="hint">页面会自动刷新，关闭页面不会取消任务。</p>
+{% elif task.status.value == 'needs_login' %}<p class="error">{{ task.error_message }}</p><p>请在所选设备打开 ETP 专用 Chrome 并完成登录，然后返回重新执行本步骤。</p><div class="actions"><form action="/tools/template-relation/{{ task.task_id }}/open-browser" method="post"><button class="button secondary">打开 ETP 登录浏览器</button></form>{% if task.result.stage == 'prepared' %}<form action="/tools/template-relation/{{ task.task_id }}/confirm" method="post"><button class="button primary">登录后重新执行关联</button></form>{% else %}<a class="button primary" href="/tools/template-relation">返回重新执行</a>{% endif %}</div>
+{% else %}{% if task.error_message %}<p class="error">{{ task.error_message }}</p>{% endif %}<div class="actions"><a class="button secondary" href="/tools/template-relation">重新开始</a></div>{% endif %}</section>
+{% if progress_log %}{% include "template_create/_progress_log.html" %}{% endif %}
+{% endblock %}

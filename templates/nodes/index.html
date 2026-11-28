@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="node-grid">
+  <article class="card node-card">
+    <h2><i class="status-dot online"></i>Mac 主服务</h2>
+    <dl><dt>状态</dt><dd>在线</dd><dt>ETP</dt><dd>可执行模板查重</dd><dt>能力</dt><dd>ETP、模板比较、报告</dd></dl>
+  </article>
+  <article class="card node-card">
+    <h2>执行设备</h2>
+    <p>MacBook 可执行 ETP，Windows 可执行 ECP/ETP；浏览器会在所选设备本机打开。</p>
+    <form action="/nodes/agents/pairing-code" method="post">
+      <button class="button primary" type="submit">添加执行设备</button>
+    </form>
+    {% if pairing_code %}
+      <div class="pairing-code"><span>一次性配对码</span><strong>{{ pairing_code }}</strong><small>10 分钟内有效，仅可使用一次</small></div>
+    {% endif %}
+  </article>
+</section>
+
+{% if agents %}
+<section class="agent-list">
+  {% for item in agents %}
+  {% set agent = item.record %}
+  <article class="card agent-card {{ 'revoked' if agent.revoked_at else '' }}">
+    <div class="agent-heading">
+      <div>
+        <h2><i class="status-dot {{ 'online' if item.online else 'offline' }}"></i>{{ agent.device_name }}</h2>
+        <p>{{ agent.agent_id }} · {{ 'macOS' if agent.platform.value == 'macos' else 'Windows' }} · 版本 {{ agent.version }}</p>
+      </div>
+      <div class="agent-badges"><span class="badge platform">{{ 'macOS' if agent.platform.value == 'macos' else 'Windows' }}</span><span class="badge">{{ '已撤销' if agent.revoked_at else ('在线' if item.online else '离线') }}</span></div>
+    </div>
+    <dl class="agent-details">
+      <dt>最后心跳</dt><dd>{{ agent.last_seen_at or '尚未连接' }}</dd>
+      <dt>当前任务</dt><dd>{% if item.task %}{{ item.task.tool_code }} · {{ status_labels.get(item.task.status.value, item.task.status.value) }}{% else %}无{% endif %}</dd>
+      <dt>能力</dt><dd>{{ agent.capabilities|join('、') if agent.capabilities else '等待首次心跳' }}</dd>
+      {% if item.ecp_status %}<dt>ECP 状态</dt><dd>{{ agent.session_statuses.get('ecp:external', '尚未检查') }}</dd>{% endif %}
+      <dt>ETP 外网</dt><dd>{{ agent.session_statuses.get('etp:external', '尚未检查') }}</dd>
+      <dt>ETP 内网</dt><dd>{{ agent.session_statuses.get('etp:internal', '尚未检查') }}</dd>
+    </dl>
+    {% if not agent.revoked_at and item.online %}
+    <div class="agent-actions">
+      {% if item.ecp_browser %}
+      <form action="/nodes/agents/{{ agent.agent_id }}/open-browser" method="post">
+        <input type="hidden" name="site" value="ecp"><input type="hidden" name="environment" value="external">
+        <button class="button secondary" type="submit">打开 ECP 浏览器</button>
+      </form>
+      {% endif %}
+      {% if item.etp_browser %}
+      <form action="/nodes/agents/{{ agent.agent_id }}/open-browser" method="post">
+        <input type="hidden" name="site" value="etp"><select name="environment"><option value="external">ETP 外网</option><option value="internal">ETP 内网</option></select>
+        <button class="button secondary" type="submit">打开 ETP 浏览器</button>
+      </form>
+      {% endif %}
+      {% if item.ecp_status %}
+      <form action="/nodes/agents/{{ agent.agent_id }}/refresh-session" method="post">
+        <input type="hidden" name="site" value="ecp"><input type="hidden" name="environment" value="external">
+        <button class="button" type="submit">刷新 ECP 状态</button>
+      </form>
+      {% endif %}
+      {% if item.etp_status %}
+      <form action="/nodes/agents/{{ agent.agent_id }}/refresh-session" method="post">
+        <input type="hidden" name="site" value="etp"><select name="environment"><option value="external">ETP 外网</option><option value="internal">ETP 内网</option></select>
+        <button class="button" type="submit">刷新 ETP 状态</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% if not agent.revoked_at %}
+    <div class="agent-actions revoke-action">
+      <form action="/nodes/agents/{{ agent.agent_id }}/revoke" method="post" onsubmit="return confirm('确认撤销此执行设备？撤销后需重新配对。')">
+        <button class="button danger" type="submit">撤销设备</button>
+      </form>
+    </div>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<section class="card empty-state"><h2>尚未配对执行设备</h2><p>在 MacBook 或 Windows laptop 启动 Agent，填写本页生成的配对码即可。</p></section>
+{% endif %}
+
+<section class="card form-card"><h2>业务路由</h2><p>MacBook Agent：<strong>ETP 登录、只读项目查询和模板读取</strong></p><p>Windows Agent：<strong>ECP/ETP 登录、只读项目查询和 ETP 模板读取</strong></p><p>Mac mini：<strong>Web、任务、Word 解析、模板比较和报告</strong></p><p class="hint">模板查重任务会固定使用上传时选择的执行设备。</p></section>
+{% endblock %}

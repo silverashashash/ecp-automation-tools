@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<ol class="steps"><li>1 准备 Excel</li><li>2 上传并预检</li><li>3 确认创建</li><li class="active">4 回读结果</li></ol>
+{% set result = task.result %}
+<section class="card status-card">
+  <span class="eyebrow">{{ task.task_id }}</span>
+  {% if result.stage == 'complete' %}
+    <h2>模板创建完成</h2><div class="notice success">已完成创建并从 ETP 回读核验。</div>
+  {% else %}
+    <h2 class="error">模板已部分创建</h2><div class="notice warning">禁止自动重试。请按模板 ID 进入 ETP 模板管理页面人工检查。</div>
+  {% endif %}
+  <div class="node-grid">
+    <article class="card node-card"><dl>
+      <dt>模板名称</dt><dd>{{ result.template_name }}</dd>
+      <dt>模板 ID</dt><dd><strong>{{ result.template_id }}</strong></dd>
+      <dt>版本</dt><dd>{{ result.version }}</dd>
+      <dt>最后阶段</dt><dd>{{ result.last_stage }}</dd>
+    </dl></article>
+    <article class="card node-card"><dl>
+      <dt>计划节点</dt><dd>{{ result.planned_nodes }}</dd>
+      <dt>已提交节点</dt><dd>{{ result.created_nodes }}</dd>
+      <dt>实际回读</dt><dd>{{ result.actual_nodes }}</dd>
+      <dt>排序组数</dt><dd>{{ result.sorted_groups }}</dd>
+    </dl></article>
+  </div>
+  {% if result.failed_row %}<p class="error">失败位置：Excel 第 {{ result.failed_row }} 行</p>{% endif %}
+  {% if result.error_message %}<p class="error">{{ result.error_message }}</p>{% endif %}
+  {% for warning in result.warnings %}<div class="notice warning">{{ warning }}</div>{% endfor %}
+  <div class="actions"><a class="button primary" href="/tools/template-create">新建另一个模板</a></div>
+</section>
+{% if progress_log %}{% include "template_create/_progress_log.html" %}{% endif %}
+{% if result.tree %}<section class="card form-card"><h2>ETP 回读要素</h2><div class="table-wrap"><table><thead><tr><th>层级</th><th>排序</th><th>要素名称</th><th>要素 ID</th></tr></thead><tbody>{% for node in result.tree %}<tr><td>{{ node.level }}</td><td>{{ node.sort }}</td><td style="white-space:normal">{{ node.name }}</td><td>{{ node.item_id }}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<ol class="steps"><li>1 生成导入表</li><li>2 填写并上传</li><li>3 预检并确认</li><li class="active">4 执行与核对</li></ol>
+{% set result=task.result %}<section class="card status-card"><span class="eyebrow">{{ task.task_id }}</span>
+{% if result.stage == 'generated' %}<h2>导入表已生成</h2><div class="notice success">项目 {{ result.project_name }}，共 {{ result.package_count }} 个分包。</div>
+{% elif result.stage == 'verified' %}<h2>当前关联已导出</h2><div class="notice success">共核对 {{ result.package_count }} 个分包，本操作未写入 ETP。</div>
+{% elif result.stage == 'complete' %}<h2>模板关联完成</h2><div class="notice success">写入流程已完成，建议再使用“核对当前关联”导出系统实际结果。</div>
+{% else %}<h2>关联部分完成</h2><div class="notice warning">部分写入失败，不会自动重试；请先导出当前关联并人工核对。</div>{% endif %}
+{% if result.stage in ['complete','partial_failure'] %}<dl><dt>模板成功/失败</dt><dd>{{ result.association_ok }} / {{ result.association_failed }}</dd><dt>价格参数成功/失败</dt><dd>{{ result.parameter_ok }} / {{ result.parameter_failed }}</dd><dt>权重成功/失败</dt><dd>{{ result.weight_ok }} / {{ result.weight_failed }}</dd></dl>{% endif %}
+{% for error in result.errors or [] %}<p class="error">{{ error }}</p>{% endfor %}{% for warning in result.warnings or [] %}<div class="notice warning">{{ warning }}</div>{% endfor %}
+<div class="artifact-list">{% for artifact in artifacts %}<a class="button primary" href="/artifacts/{{ artifact.artifact_id }}">下载 {{ artifact.filename }}</a>{% endfor %}</div><div class="actions"><a class="button secondary" href="/tools/template-relation">返回模板关联</a></div></section>
+{% if progress_log %}{% include "template_create/_progress_log.html" %}{% endif %}
+{% endblock %}

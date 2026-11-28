@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<ol class="steps"><li>1 准备 Excel</li><li>2 上传并预检</li><li class="active">3 确认创建</li><li>4 回读结果</li></ol>
+{% if task.status.value in ['queued', 'claimed', 'running'] %}<script>window.setTimeout(function(){window.location.reload();}, 2000);</script>{% endif %}
+<section class="card status-card">
+  <span class="eyebrow">{{ task.task_id }}</span>
+  <h2>{{ status_label }}</h2>
+  <div class="progress"><span style="width: {{ task.progress }}%"></span></div>
+  {% if task.status.value in ['queued', 'claimed', 'running'] %}
+    <p><strong>{{ progress_message or '任务正在处理' }}</strong></p>
+    <p class="hint">页面会自动刷新，关闭页面不会取消任务。</p>
+  {% elif task.result.get('stage') == 'converted' %}
+    <div class="notice success">已从 Word 生成 {{ task.result.row_count }} 行要素，请下载并人工核对。</div>
+    <div class="artifact-list">{% for artifact in artifacts %}<a class="button secondary" href="/artifacts/{{ artifact.artifact_id }}">下载 {{ artifact.filename }}</a>{% endfor %}</div>
+    <div class="actions"><a class="button primary" href="/tools/template-create">返回并上传核对后的 Excel</a></div>
+  {% elif task.status.value == 'needs_login' %}
+    <p class="error">{{ task.error_message }}</p>
+    <p>模板尚未开始创建。请在所选设备打开 ETP 专用 Chrome 并完成登录，再重新确认。</p>
+    <div class="actions"><form action="/tools/template-create/{{ task.task_id }}/open-browser" method="post"><button class="button secondary" type="submit">打开 ETP 登录浏览器</button></form><form action="/tools/template-create/{{ task.task_id }}/confirm" method="post"><button class="button primary" type="submit">登录后重新确认创建</button></form></div>
+  {% else %}
+    {% if task.error_message %}<p class="error">{{ task.error_message }}</p>{% endif %}
+    <div class="actions"><a class="button secondary" href="/tools/template-create">重新开始</a></div>
+  {% endif %}
+</section>
+{% if progress_log %}{% include "template_create/_progress_log.html" %}{% endif %}
+{% endblock %}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · 采购工具中心</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/agent.css">
+  <link rel="stylesheet" href="/static/template-create-progress.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/"><span class="brand-mark">E</span><span>采购工具中心</span></a>
+      <nav>
+        <a class="nav-item {{ 'active' if active == 'dashboard' else '' }}" href="/">工作台</a>
+        <a class="nav-item {{ 'active' if active == 'dedup' else '' }}" href="/tools/template-dedup">模板查重</a>
+        <a class="nav-item {{ 'active' if active == 'template_create' else '' }}" href="/tools/template-create">新建详评模板</a>
+        <a class="nav-item {{ 'active' if active == 'subbid' else '' }}" href="/tools/subbid">分标分包</a>
+        <a class="nav-item {{ 'active' if active == 'template_relation' else '' }}" href="/tools/template-relation">模板关联</a>
+        <a class="nav-item {{ 'active' if active == 'projects' else '' }}" href="/tools/ecp-projects">项目查询</a>
+        <a class="nav-item {{ 'active' if active == 'tasks' else '' }}" href="/tasks">任务中心</a>
+        <a class="nav-item {{ 'active' if active == 'nodes' else '' }}" href="/nodes">执行节点</a>
+      </nav>
+      <div class="sidebar-status">
+        <span><i class="status-dot online"></i>Mac 主服务</span>
+        <span><i class="status-dot offline"></i>Windows Agent</span>
+        <span>访问范围：Tailscale</span>
+      </div>
+    </aside>
+    <main id="main-content" class="main-content">
+      <header class="page-header">
+        <h1>{{ title }}</h1>
+        <span class="badge">Tailscale 私网</span>
+      </header>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<ol class="steps"><li class="active">1 准备 Excel</li><li>2 上传并预检</li><li>3 确认创建</li><li>4 回读结果</li></ol>
+
+<section class="card form-card">
+  <h2>第一步：Word 转可编辑 Excel</h2>
+  <p class="hint">先把评审细则转换成标准要素表。下载后请人工核对默认分、级差、扣分项和分数类型。</p>
+  <form action="/tools/template-create/convert-word" method="post" enctype="multipart/form-data">
+    <label>评审细则 Word
+      <input type="file" name="word_file" accept=".docx" required>
+    </label>
+    <div class="actions"><button class="button secondary" type="submit">生成可编辑 Excel</button></div>
+  </form>
+</section>
+
+<section class="card form-card">
+  <h2>第二步：上传核对完成的 Excel</h2>
+  {% if agents %}
+  <form action="/tools/template-create/prepare" method="post" enctype="multipart/form-data">
+    <div class="form-grid">
+      <div>
+        <label>ETP 环境
+          <select name="environment">{% for value, label in hosts.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+        </label>
+        <label>执行设备
+          <select name="agent_id" required>{% for agent in agents %}<option value="{{ agent.agent_id }}">{{ agent.device_name }} · {{ 'macOS' if agent.platform.value == 'macos' else 'Windows' }}</option>{% endfor %}</select>
+        </label>
+        <label>模板类型
+          <select name="template_type">{% for label in template_types %}<option value="{{ label }}" {{ 'selected' if label == '技术详评模板' else '' }}>{{ label }}</option>{% endfor %}</select>
+        </label>
+        <label>模板分类
+          <select name="material_category">{% for label in material_categories %}<option value="{{ label }}" {{ 'selected' if label == '其他' else '' }}>{{ label }}</option>{% endfor %}</select>
+        </label>
+      </div>
+      <div>
+        <label>模板名称<input type="text" name="template_name" maxlength="200" required></label>
+        <label>版本<input type="text" name="version" value="v1" maxlength="50" required></label>
+        <label>最低分<input type="text" name="lowest_score" value="0" required></label>
+        <label>最高分<input type="text" name="highest_score" value="100" required></label>
+        <label>核对完成的要素 Excel<input type="file" name="workbook_file" accept=".xlsx,.xlsm" required></label>
+      </div>
+    </div>
+    <p class="hint">上传只执行格式和数据预检，不会写入 ETP。</p>
+    <div class="actions"><button class="button primary" type="submit">上传并预检</button></div>
+  </form>
+  {% else %}
+  <div class="notice warning">当前没有在线且支持新建模板的执行设备。请先更新并启动 Mac Agent。</div>
+  <div class="actions"><a class="button primary" href="/nodes">前往执行节点</a></div>
+  {% endif %}
+</section>
+{% endblock %}

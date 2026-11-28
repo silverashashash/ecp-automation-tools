@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<ol class="steps"><li class="active">1 生成物料表</li><li>2 分标分配</li><li>3 自动分包</li><li>4 配置包</li></ol>
+{% if task.status.value in ['queued','claimed','running'] %}<script>window.setTimeout(function(){window.location.reload();},2000);</script>{% endif %}
+<section class="card status-card"><span class="eyebrow">{{ task.task_id }}</span><h2>{{ status_label }}</h2><div class="progress"><span style="width:{{ task.progress }}%"></span></div>
+{% if task.status.value in ['queued','claimed','running'] %}<p><strong>{{ progress_message or '任务正在处理' }}</strong></p><p class="hint">页面会自动刷新，关闭页面不会取消任务。</p>
+{% elif task.status.value == 'needs_login' %}<p class="error">{{ task.error_message }}</p><p>请在所选设备打开 ETP 专用 Chrome 并完成登录，然后返回起始页重新生成。</p><div class="actions"><form action="/tools/subbid/{{ task.task_id }}/open-browser" method="post"><button class="button secondary">打开 ETP 登录浏览器</button></form><a class="button primary" href="/tools/subbid">登录后重新生成</a></div>
+{% else %}{% if task.error_message %}<p class="error">{{ task.error_message }}</p>{% endif %}<div class="actions"><a class="button secondary" href="/tools/subbid">重新开始</a></div>{% endif %}</section>
+{% if progress_log %}{% include "template_create/_progress_log.html" %}{% endif %}
+{% endblock %}

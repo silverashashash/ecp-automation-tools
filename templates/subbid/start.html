@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<ol class="steps"><li class="active">1 生成物料表</li><li>2 分标分配</li><li>3 自动分包</li><li>4 配置包</li></ol>
+{% if agents %}
+<section class="card form-card">
+  <h2>第一步：按项目生成物料分标分包表</h2>
+  <p class="hint">本阶段只读取 ETP 数据并生成 Excel，不会修改项目。下载后可人工填写分标和包序。</p>
+  <form action="/tools/subbid/generate" method="post">
+    <div class="form-grid"><div>
+      <label>ETP 环境<select name="environment">{% for value,label in environments.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+      <label>采购类型<select name="procurement_type">{% for value,label in procurement_types.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+    </div><div>
+      <label>项目编号<input name="project_code" maxlength="80" required></label>
+      <label>执行设备<select name="agent_id">{% for agent in agents %}<option value="{{ agent.agent_id }}">{{ agent.device_name }} · {{ 'macOS' if agent.platform.value == 'macos' else 'Windows' }}</option>{% endfor %}</select></label>
+    </div></div>
+    <div class="actions"><button class="button primary">生成物料表</button></div>
+  </form>
+</section>
+<section class="card"><h2>后续步骤</h2><div class="notice warning">分标分配、自动分包和配置包将在后续阶段逐项开放；当前页面不会调用任何 ETP 写接口。</div></section>
+{% else %}
+<section class="card"><div class="notice warning">没有在线且支持分标读取的 Agent，请先更新并启动 Mac Agent 或 Windows Agent。</div><div class="actions"><a class="button primary" href="/nodes">前往执行节点</a></div></section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,45 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*credentials*
+*secrets*
+*cookies*
+*sessions*
+
+# Runtime data
+*.db
+*.db-*
+*.sqlite*
+/logs/
+/uploads/
+/tasks/
+/reports/
+/downloads/
+/ECPToolsData/
+
+# Real business documents and generated artifacts
+*.xlsx
+*.xls
+*.docx
+*.doc
+*.zip
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Build and IDE/OS files
+node_modules/
+build/
+dist/
+*.egg-info/
+.DS_Store
+.idea/
+.vscode/
+.worktrees/
+*.swp

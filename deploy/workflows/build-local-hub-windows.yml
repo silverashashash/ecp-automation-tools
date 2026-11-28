@@ -1,0 +1,72 @@
+name: Build Local Hub (Windows onedir)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "local-hub-v*"
+    paths:
+      - "apps/local_hub/**"
+      - "src/ecp_tools/**"
+      - "deploy/local-hub-windows.spec"
+      - "deploy/requirements-local-hub-base.txt"
+      - ".github/workflows/build-local-hub-windows.yml"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build React frontend into app_bundle/web_dist
+        shell: pwsh
+        run: |
+          Push-Location frontend
+          npm ci
+          npm run build
+          Pop-Location
+          if (Test-Path app_bundle/web_dist) { Remove-Item -Recurse -Force app_bundle/web_dist }
+          New-Item -ItemType Directory -Force -Path app_bundle/web_dist | Out-Null
+          Copy-Item -Recurse -Force frontend/dist/* app_bundle/web_dist/
+
+      - name: Install fixed base Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r deploy/requirements-local-hub-base.txt
+
+      - name: Build Windows onedir fixed base
+        run: pyinstaller --noconfirm --clean deploy/local-hub-windows.spec
+
+      - name: Attach external app_bundle and launcher script
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse -Force app_bundle dist/ECPLocalHub_Windows/app_bundle
+          @"
+          @echo off
+          chcp 65001 >nul
+          cd /d "%~dp0"
+          echo 正在启动 ECP/ETP 本地一体工作台 ...
+          ECPLocalHub.exe --open
+          pause
+          "@ | Set-Content -Encoding UTF8 dist/ECPLocalHub_Windows/启动本地工作台.bat
+
+      - name: Archive Windows bundle
+        shell: pwsh
+        run: Compress-Archive -Path dist/ECPLocalHub_Windows -DestinationPath ECPLocalHub_Windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ECPLocalHub_Windows
+          path: ECPLocalHub_Windows.zip
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<ol class="steps"><li class="active">1 生成物料表</li><li>2 分标分配</li><li>3 自动分包</li><li>4 配置包</li></ol>
+{% set result=task.result %}
+<section class="card status-card"><span class="eyebrow">{{ task.task_id }}</span><h2>物料表已生成</h2><div class="notice success">本次操作只读取 ETP，没有修改项目。</div>
+<dl><dt>项目</dt><dd>{{ result.project_name }}</dd><dt>系统分标</dt><dd>{{ result.subbid_count }}</dd><dt>Excel 行数</dt><dd>{{ result.material_count }}</dd><dt>缺少申请号</dt><dd>{{ result.skipped_missing_request_code }}</dd><dt>跨分标歧义</dt><dd>{{ result.ambiguous_request_codes }}</dd></dl>
+{% if result.skipped_missing_request_code or result.ambiguous_request_codes %}<div class="notice warning">存在未写入或需人工确认的数据，请下载 Excel 后重点检查空白分标行。</div>{% endif %}
+<div class="artifact-list">{% for artifact in artifacts %}<a class="button primary" href="/artifacts/{{ artifact.artifact_id }}">下载 {{ artifact.filename }}</a>{% endfor %}</div><div class="actions"><a class="button secondary" href="/tools/subbid">返回分标分包</a></div></section>
+{% if progress_log %}{% include "template_create/_progress_log.html" %}{% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+{% set step = 4 %}{% include "template_dedup/_steps.html" %}
+<section class="card status-card">
+  <span class="eyebrow">{{ task.task_id }}</span><h2>报告已生成</h2>
+  {% include "template_dedup/_execution.html" %}
+  <p>机器结果只用于辅助筛选，最终判定仍由人工审核。</p>
+  {% if result.errors %}<div class="notice warning">{% for error in result.errors %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
+</section>
+
+{% for report in result.get('web_reports', []) %}
+<section class="card comparison-report">
+  <div class="report-heading">
+    <div><span class="eyebrow">{{ report.local_filename }}</span><h2>{{ report.website_name }}</h2><p>版本 {{ report.version }} · 模板 ID {{ report.template_id }}</p></div>
+    <span class="result-badge {{ 'exact' if report.status == '完全一致' else 'different' }}">{{ report.status }}</span>
+  </div>
+  <div class="report-metrics">
+    <div><span>本地打分项</span><strong>{{ report.local_count }}</strong></div>
+    <div><span>网站打分项</span><strong>{{ report.remote_count }}</strong></div>
+    <div><span>完全一致项</span><strong>{{ report.exact_count }}</strong></div>
+    <div><span>差异项</span><strong>{{ report.difference_count }}</strong></div>
+  </div>
+  {% if report.differences %}
+  <details class="difference-panel" open>
+    <summary>查看差异明细（{{ report.difference_count }} 项）</summary>
+    <div class="table-wrap"><table class="difference-table"><thead><tr><th>差异类型</th><th>本地顺序</th><th>网站顺序</th><th>字段</th><th>本地内容</th><th>网站内容</th></tr></thead><tbody>
+    {% for difference in report.differences %}
+    <tr><td>{{ difference.kind_label }}</td><td>{{ difference.local_order if difference.local_order is not none else '—' }}</td><td>{{ difference.remote_order if difference.remote_order is not none else '—' }}</td><td>{{ difference.field_label }}</td><td>{{ difference.local_value or '—' }}</td><td>{{ difference.remote_value or '—' }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  </details>
+  {% else %}
+  <div class="notice success">未发现文字、所属要素或顺序差异。</div>
+  {% endif %}
+  {% if report.artifact_id %}<div class="actions"><a class="button secondary" href="/artifacts/{{ report.artifact_id }}">下载对比报告.xlsx</a></div>{% endif %}
+</section>
+{% endfor %}
+
+<section class="card status-card">
+  <h2>其他附件</h2>
+  <div class="artifact-list">
+  {% for artifact in artifacts %}{% if artifact.filename != '对比报告.xlsx' %}<a href="/artifacts/{{ artifact.artifact_id }}">{{ artifact.filename }}</a>{% endif %}{% endfor %}
+  </div>
+  <div class="actions"><a class="button secondary" href="/tools/template-dedup">新建查重任务</a>{% if result.zip_artifact_id %}<a class="button primary" href="/artifacts/{{ result.zip_artifact_id }}">下载全部 ZIP</a>{% endif %}</div>
+</section>
+{% endblock %}

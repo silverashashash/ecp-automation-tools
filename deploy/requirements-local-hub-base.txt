@@ -1,0 +1,10 @@
+# 固定运行时底座依赖（Windows 与 麒麟 V10 SP1 ARM64 Bullseye 共用）
+# 只要不新增 C 扩展第三方库，底座打包一次即可长期通过替换 app_bundle/ 热更新
+drissionpage>=4.1.1.2
+fastapi>=0.115,<1
+jinja2>=3.1
+openpyxl>=3.1.5,<4
+python-multipart>=0.0.20
+requests>=2.32
+uvicorn>=0.34
+pyinstaller>=6.11,<7
