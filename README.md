@@ -23,15 +23,15 @@
 
 从顶栏选择站点并登录，再点「检索并锁定项目」。切换工具时会自动带入已选项目。
 
-![本机工作台首页，顶栏显示三个站点的会话状态，下方提供项目检索和分标分包入口](docs/images/workbench-overview.png)
+![本机工作台首页，顶栏显示三个站点的会话状态，下方提供项目检索和分标分包入口](docs/images/workbench-overview-94782e9e68b0.png)
 
 ### 12 分标分包
 
-![ETP 分标分包操作区，依次展示数据来源、生成与校验，以及分标分配的预检和确认按钮](docs/images/subbid-panel.png)
+![ETP 分标分包操作区，依次展示数据来源、生成与校验，以及分标分配的预检和确认按钮](docs/images/subbid-panel-115c059acf6c.png)
 
 ### 08 / 09 模板关联
 
-![ECP 模板关联操作区，项目编号与文件均为空，开始关联按钮显示需先上传导入表并通过预检](docs/images/template-relation-panel.png)
+![ECP 模板关联操作区，项目编号与文件均为空，开始关联按钮显示需先上传导入表并通过预检](docs/images/template-relation-panel-e0c06a045f4a.png)
 
 ## 工具与适用平台
 
